@@ -1,12 +1,7 @@
-# solidtime (German UI) for Coolify – docker compose build pack.
-# The three solidtime services build the same image from ./Dockerfile (layer cache makes the 2nd/3rd build instant).
+# solidtime (German UI, image from github.com/dre365/solidtime-de) for Coolify
 services:
   app:
-    build:
-      context: .
-      args:
-        SOLIDTIME_VERSION: "${SOLIDTIME_VERSION:-0.24.0}"
-    image: "solidtime-de:${SOLIDTIME_VERSION:-0.24.0}"
+    image: "ghcr.io/dre365/solidtime-de:${SOLIDTIME_IMAGE_TAG:-0.24.0}"
     user: "1000:1000"
     restart: always
     volumes:
@@ -59,11 +54,7 @@ services:
         condition: service_healthy
 
   scheduler:
-    build:
-      context: .
-      args:
-        SOLIDTIME_VERSION: "${SOLIDTIME_VERSION:-0.24.0}"
-    image: "solidtime-de:${SOLIDTIME_VERSION:-0.24.0}"
+    image: "ghcr.io/dre365/solidtime-de:${SOLIDTIME_IMAGE_TAG:-0.24.0}"
     user: "1000:1000"
     restart: always
     volumes:
@@ -112,11 +103,7 @@ services:
         condition: service_healthy
 
   queue:
-    build:
-      context: .
-      args:
-        SOLIDTIME_VERSION: "${SOLIDTIME_VERSION:-0.24.0}"
-    image: "solidtime-de:${SOLIDTIME_VERSION:-0.24.0}"
+    image: "ghcr.io/dre365/solidtime-de:${SOLIDTIME_IMAGE_TAG:-0.24.0}"
     user: "1000:1000"
     restart: always
     volumes:

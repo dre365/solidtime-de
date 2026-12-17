@@ -11,14 +11,20 @@ Inoffizielle deutsche Oberfläche für [solidtime](https://github.com/solidtime-
 2. **Backend:** `lang/de/*` und `lang/de.json` werden ins Image kopiert, `config/app.php` wird auf `locale => de` gestellt. Die PHP-Dateien legen sich per `array_replace_recursive` über `lang/en`, neue Upstream-Schlüssel fallen also auf Englisch zurück. Validierungsmeldungen und Framework-Texte stammen von [Laravel-Lang](https://github.com/Laravel-Lang/lang) (MIT).
 3. Der Build bricht ab, wenn eine Sprachdatei kaputt ist.
 
+## Image
+
+GitHub Actions baut bei jedem Push auf `main` das Image und veröffentlicht es als
+`ghcr.io/dre365/solidtime-de:<solidtime-version>` und `:latest`.
+
 ## Deployment (Coolify)
 
-Application aus diesem Repo, Build-Pack **Docker Compose** (`docker-compose.yml`). Umgebungsvariablen: `APP_KEY`, `PASSPORT_PRIVATE_KEY`, `PASSPORT_PUBLIC_KEY` (mehrzeilig), optional `SUPER_ADMINS`, `MAIL_*`.
+Coolify-Service aus `docker-compose.yml` (verwendet das fertige Image aus ghcr.io, nichts wird auf dem Server gebaut).
+Umgebungsvariablen: `APP_KEY`, `PASSPORT_PRIVATE_KEY`, `PASSPORT_PUBLIC_KEY` (mehrzeilig), optional `SUPER_ADMINS`, `MAIL_*`, `SOLIDTIME_IMAGE_TAG`.
 
 ## Update auf eine neue solidtime-Version
 
-1. `SOLIDTIME_VERSION` in `Dockerfile` und `docker-compose.yml` hochsetzen (oder als Variable in Coolify setzen).
-2. Neu deployen. Im Build-Log zeigt `patch.js` an, wie viele Texte ersetzt wurden und wie viele Einträge nicht mehr vorkommen.
+1. `ARG SOLIDTIME_VERSION` im `Dockerfile` hochsetzen und pushen. Die Action baut `ghcr.io/dre365/solidtime-de:<version>`; im Build-Log zeigt `patch.js`, wie viele Texte ersetzt wurden und wie viele Einträge nicht mehr vorkommen.
+2. In Coolify `SOLIDTIME_IMAGE_TAG` auf die neue Version setzen (oder den Default in `docker-compose.yml` anpassen) und den Service neu starten. Migrationen laufen automatisch.
 3. Neue, noch englische Texte finden (lokal, mit Node 22):
 
    ```sh
