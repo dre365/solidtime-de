@@ -1,0 +1,190 @@
+# solidtime (German UI) for Coolify – docker compose build pack.
+# The three solidtime services build the same image from ./Dockerfile (layer cache makes the 2nd/3rd build instant).
+services:
+  app:
+    build:
+      context: .
+      args:
+        SOLIDTIME_VERSION: "${SOLIDTIME_VERSION:-0.24.0}"
+    image: "solidtime-de:${SOLIDTIME_VERSION:-0.24.0}"
+    user: "1000:1000"
+    restart: always
+    volumes:
+      - "solidtime-storage:/var/www/html/storage"
+    environment:
+      - SERVICE_FQDN_APP_8000
+      - CONTAINER_MODE=http
+      - AUTO_DB_MIGRATE=true
+      - APP_NAME=solidtime
+      - VITE_APP_NAME=solidtime
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=${SERVICE_FQDN_APP}
+      - APP_FORCE_HTTPS=true
+      - TRUSTED_PROXIES=0.0.0.0/0,2000:0:0:0:0:0:0:0/3
+      - APP_KEY=${APP_KEY}
+      - PASSPORT_PRIVATE_KEY=${PASSPORT_PRIVATE_KEY}
+      - PASSPORT_PUBLIC_KEY=${PASSPORT_PUBLIC_KEY}
+      - SUPER_ADMINS=${SUPER_ADMINS}
+      - APP_ENABLE_REGISTRATION=${APP_ENABLE_REGISTRATION:-false}
+      - LOG_CHANNEL=stderr
+      - LOG_LEVEL=${LOG_LEVEL:-warning}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=database
+      - DB_PORT=5432
+      - DB_SSL_MODE=prefer
+      - DB_DATABASE=solidtime
+      - DB_USERNAME=${SERVICE_USER_POSTGRES}
+      - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+      - MAIL_MAILER=${MAIL_MAILER:-log}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-tls}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-solidtime@dr365.io}
+      - MAIL_FROM_NAME=solidtime
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - QUEUE_CONNECTION=database
+      - FILESYSTEM_DISK=local
+      - PUBLIC_FILESYSTEM_DISK=public
+      - GOTENBERG_URL=http://gotenberg:3000
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8000/health-check/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    depends_on:
+      database:
+        condition: service_healthy
+
+  scheduler:
+    build:
+      context: .
+      args:
+        SOLIDTIME_VERSION: "${SOLIDTIME_VERSION:-0.24.0}"
+    image: "solidtime-de:${SOLIDTIME_VERSION:-0.24.0}"
+    user: "1000:1000"
+    restart: always
+    volumes:
+      - "solidtime-storage:/var/www/html/storage"
+    environment:
+      - CONTAINER_MODE=scheduler
+      - APP_NAME=solidtime
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=${SERVICE_FQDN_APP}
+      - APP_FORCE_HTTPS=true
+      - APP_KEY=${APP_KEY}
+      - PASSPORT_PRIVATE_KEY=${PASSPORT_PRIVATE_KEY}
+      - PASSPORT_PUBLIC_KEY=${PASSPORT_PUBLIC_KEY}
+      - SUPER_ADMINS=${SUPER_ADMINS}
+      - APP_ENABLE_REGISTRATION=${APP_ENABLE_REGISTRATION:-false}
+      - LOG_CHANNEL=stderr
+      - LOG_LEVEL=${LOG_LEVEL:-warning}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=database
+      - DB_PORT=5432
+      - DB_SSL_MODE=prefer
+      - DB_DATABASE=solidtime
+      - DB_USERNAME=${SERVICE_USER_POSTGRES}
+      - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+      - MAIL_MAILER=${MAIL_MAILER:-log}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-tls}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-solidtime@dr365.io}
+      - MAIL_FROM_NAME=solidtime
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - QUEUE_CONNECTION=database
+      - FILESYSTEM_DISK=local
+      - PUBLIC_FILESYSTEM_DISK=public
+      - GOTENBERG_URL=http://gotenberg:3000
+    healthcheck:
+      test: ["CMD", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    depends_on:
+      database:
+        condition: service_healthy
+
+  queue:
+    build:
+      context: .
+      args:
+        SOLIDTIME_VERSION: "${SOLIDTIME_VERSION:-0.24.0}"
+    image: "solidtime-de:${SOLIDTIME_VERSION:-0.24.0}"
+    user: "1000:1000"
+    restart: always
+    volumes:
+      - "solidtime-storage:/var/www/html/storage"
+    environment:
+      - CONTAINER_MODE=worker
+      - WORKER_COMMAND=php /var/www/html/artisan queue:work
+      - APP_NAME=solidtime
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=${SERVICE_FQDN_APP}
+      - APP_FORCE_HTTPS=true
+      - APP_KEY=${APP_KEY}
+      - PASSPORT_PRIVATE_KEY=${PASSPORT_PRIVATE_KEY}
+      - PASSPORT_PUBLIC_KEY=${PASSPORT_PUBLIC_KEY}
+      - SUPER_ADMINS=${SUPER_ADMINS}
+      - APP_ENABLE_REGISTRATION=${APP_ENABLE_REGISTRATION:-false}
+      - LOG_CHANNEL=stderr
+      - LOG_LEVEL=${LOG_LEVEL:-warning}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=database
+      - DB_PORT=5432
+      - DB_SSL_MODE=prefer
+      - DB_DATABASE=solidtime
+      - DB_USERNAME=${SERVICE_USER_POSTGRES}
+      - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+      - MAIL_MAILER=${MAIL_MAILER:-log}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-tls}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-solidtime@dr365.io}
+      - MAIL_FROM_NAME=solidtime
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - QUEUE_CONNECTION=database
+      - FILESYSTEM_DISK=local
+      - PUBLIC_FILESYSTEM_DISK=public
+      - GOTENBERG_URL=http://gotenberg:3000
+    healthcheck:
+      test: ["CMD", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: "postgres:15"
+    restart: always
+    volumes:
+      - "solidtime-db:/var/lib/postgresql/data"
+    environment:
+      - POSTGRES_DB=solidtime
+      - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gotenberg:
+    image: "gotenberg/gotenberg:8"
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "--silent", "--fail", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
